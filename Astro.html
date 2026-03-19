@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الساعات الفلكية | القائد</title>
+    <style>
+        :root {
+            --bg-color: #050505;
+            --card-bg: #121212;
+            --primary-red: #990000;
+            --glow-red: #ff0000;
+            --text-gold: #d4af37;
+            --text-white: #e0e0e0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-white);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            border: 2px solid var(--primary-red);
+            box-shadow: 0 0 30px rgba(153, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-red);
+            text-shadow: 0 0 10px var(--glow-red);
+            font-size: 2.5rem;
+            margin-bottom: 40px;
+        }
+
+        .inputs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            background: #1a1a1a;
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid #333;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: var(--text-gold);
+        }
+
+        input {
+            padding: 12px;
+            background: #000;
+            border: 1px solid var(--primary-red);
+            color: #fff;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        button {
+            grid-column: 1 / -1;
+            padding: 15px;
+            background: var(--primary-red);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: var(--glow-red);
+            box-shadow: 0 0 15px var(--glow-red);
+        }
+
+        .result-box {
+            margin-top: 30px;
+            padding: 20px;
+            background: #1a1a1a;
+            border-right: 5px solid var(--primary-red);
+            border-radius: 10px;
+            display: none;
+        }
+
+        .result-box h2 { color: var(--text-gold); margin-top: 0; }
+        .highlight { color: var(--glow-red); font-weight: bold; font-size: 1.3rem; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+            background: #0f0f0f;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: center;
+            border: 1px solid #333;
+        }
+
+        th {
+            background-color: var(--primary-red);
+            color: white;
+            font-size: 1.1rem;
+        }
+
+        tr:nth-child(even) { background: #161616; }
+
+        .current-row {
+            background: rgba(153, 0, 0, 0.4) !important;
+            border: 2px solid var(--glow-red);
+        }
+
+        .footer-marquee {
+            width: 100%;
+            background: #000;
+            color: var(--glow-red);
+            padding: 15px 0;
+            margin-top: 50px;
+            border-top: 2px solid var(--primary-red);
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>الساعات الفلكية</h1>
+
+    <div class="inputs-grid">
+        <div class="input-group">
+            <label>وقت شروق الشمس</label>
+            <input type="time" id="sunriseTime" value="06:00">
+        </div>
+        <div class="input-group">
+            <label>وقت غروب الشمس</label>
+            <input type="time" id="sunsetTime" value="18:00">
+        </div>
+        <div class="input-group">
+            <label>الوقت الحالي المراد حسابه</label>
+            <input type="time" id="currentTime">
+        </div>
+        <button onclick="calculateAstro()">احسب الآن</button>
+    </div>
+
+    <div id="resultOutput" class="result-box">
+        <h2>نتائج الحساب:</h2>
+        <p>طول الساعة الفلكية الآن: <span id="hourLen" class="highlight"></span> دقيقة</p>
+        <p>أنت الآن في الساعة الفلكية رقم: <span id="hourNum" class="highlight"></span></p>
+        <p>الكوكب الحاكم: <span id="planetName" class="highlight"></span></p>
+        <p>الطبيعة: <span id="nature" class="highlight"></span> | العنصر: <span id="element" class="highlight"></span></p>
+        <p>العمل: <span id="work" class="highlight"></span></p>
+    </div>
+
+    <table id="fullTable">
+        <thead>
+            <tr>
+                <th>الساعة</th>
+                <th>بداية الساعة</th>
+                <th>الكوكب</th>
+                <th>الطبيعة</th>
+                <th>العنصر</th>
+                <th>العمل</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+    </table>
+</div>
+
+<div class="footer-marquee">
+    <marquee scrollamount="10">تم تصميم هذا القسم بواسطة القائد</marquee>
+</div>
+
+<script>
+    // قاعدة البيانات الكبيرة (14 جدول)
+    const schedules = {
+        'day_0': ['شمس', 'زهره', 'عطارد', 'قمر', 'زحل', 'مشتري', 'مريخ', 'شمس', 'زهره', 'عطارد', 'قمر', 'زحل'], // الأحد
+        'day_1': ['قمر', 'زحل', 'مشتري', 'مريخ', 'شمس', 'زهره', 'عطارد', 'قمر', 'زحل', 'مشتري', 'مريخ', 'شمس'], // الاثنين
+        'day_2': ['مريخ', 'شمس', 'زهره', 'عطارد', 'قمر', 'زحل', 'مشتري', 'مريخ', 'شمس', 'زهره', 'عطارد', 'قمر'], // الثلاثاء
+        'day_3': ['عطارد', 'قمر', 'زحل', 'مشتري', 'مريخ', 'شمس', 'زهره', 'عطارد', 'قمر', 'زحل', 'مشتري', 'مريخ'], // الأربعاء
+        'day_4': ['مشتري', 'مريخ', 'شمس', 'زهره', 'عطارد', 'قمر', 'زحل', 'مشتري', 'مريخ', 'شمس', 'زهره', 'عطارد'], // الخميس
+        'day_5': ['زهره', 'عطارد', 'قمر', 'زحل', 'مشتري', 'مريخ', 'شمس', 'زهره', 'عطارد', 'قمر', 'زحل', 'مشتري'], // الجمعة
+        'day_6': ['زحل', 'مشتري', 'مريخ', 'شمس', 'زهره', 'عطارد', 'قمر', 'زحل', 'مشتري', 'مريخ', 'شمس', 'زهره'], // السبت
+        
+        'night_0': ['عطارد', 'قمر', 'زحل', 'مشتري', 'مريخ', 'شمس', 'زهره', 'عطارد', 'قمر', 'زحل', 'مشتري', 'مريخ'], // ليلة الأحد
+        'night_1': ['مشتري', 'مريخ', 'شمس', 'زهره', 'عطارد', 'قمر', 'زحل', 'مشتري', 'مريخ', 'شمس', 'زهره', 'عطارد'], // ليلة الاثنين
+        'night_2': ['زهره', 'عطارد', 'قمر', 'زحل', 'مشتري', 'مريخ', 'شمس', 'زهره', 'عطارد', 'قمر', 'زحل', 'مشتري'], // ليلة الثلاثاء
+        'night_3': ['زحل', 'مشتري', 'مريخ', 'شمس', 'زهره', 'عطارد', 'قمر', 'زحل', 'مشتري', 'مريخ', 'شمس', 'زهره'], // ليلة الأربعاء
+        'night_4': ['شمس', 'زهره', 'عطارد', 'قمر', 'زحل', 'مشتري', 'مريخ', 'شمس', 'زهره', 'عطارد', 'قمر', 'زحل'], // ليلة الخميس
+        'night_5': ['قمر', 'زحل', 'مشتري', 'مريخ', 'شمس', 'زهره', 'عطارد', 'قمر', 'زحل', 'مشتري', 'مريخ', 'شمس'], // ليلة الجمعة
+        'night_6': ['مريخ', 'شمس', 'زهره', 'عطارد', 'قمر', 'زحل', 'مشتري', 'مريخ', 'شمس', 'زهره', 'عطارد', 'قمر']  // ليلة السبت
+    };
+
+    const planetsInfo = {
+        'شمس': { nature: 'سعيد', element: 'نار', work: 'القوه و الجاه السلطه و النجاح' },
+        'زهره': { nature: 'سعيد', element: 'هواء', work: 'المحبات و الجمال و الزواج' },
+        'عطارد': { nature: 'مشترك', element: 'هواء', work: 'الذكاء و التجاره و التواصل و التعليم' },
+        'قمر': { nature: 'سعيد', element: 'ماء', work: 'العاطفه و المحبه و التغيير' },
+        'زحل': { nature: 'نحس', element: 'تراب', work: 'الحكمه و الصبر و القيود و التحديات' },
+        'مشتري': { nature: 'سعيد', element: 'هواء', work: 'الحظ و السعاده و الحكمه و التوسع' },
+        'مريخ': { nature: 'نحس', element: 'نار', work: 'القوه و العدوانية و الشجاعه و الحرب' }
+    };
+
+    // تعيين الوقت الحالي تلقائياً عند الفتح
+    const now = new Date();
+    document.getElementById('currentTime').value = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0');
+
+    function calculateAstro() {
+        const sunrise = document.getElementById('sunriseTime').value;
+        const sunset = document.getElementById('sunsetTime').value;
+        const current = document.getElementById('currentTime').value;
+        
+        const rise = timeToMin(sunrise);
+        const set = timeToMin(sunset);
+        let curr = timeToMin(current);
+
+        const dayDate = new Date();
+        const dayOfWeek = dayDate.getDay(); // 0-6 (0=الأحد)
+
+        let isDay = (curr >= rise && curr < set);
+        let periodDuration, startPoint, tableKey;
+
+        if (isDay) {
+            periodDuration = set - rise;
+            startPoint = rise;
+            tableKey = 'day_' + dayOfWeek;
+        } else {
+            // حساب الليل (من الغروب حتى شروق اليوم التالي)
+            periodDuration = (1440 - set) + rise;
+            startPoint = set;
+            tableKey = 'night_' + dayOfWeek;
+            // إذا كان الوقت قبل الشروق، فهو تابع لليلة اليوم السابق
+            if (curr < rise) curr += 1440; 
+        }
+
+        const astroHourLen = periodDuration / 12;
+        const elapsed = curr - startPoint;
+        const currentHourIndex = Math.floor(elapsed / astroHourLen);
+        const planetList = schedules[tableKey];
+
+        // عرض النتائج
+        document.getElementById('resultOutput').style.display = 'block';
+        document.getElementById('hourLen').innerText = astroHourLen.toFixed(2);
+        document.getElementById('hourNum').innerText = (currentHourIndex + 1);
+        
+        const pName = planetList[currentHourIndex];
+        const pData = planetsInfo[pName];
+        
+        document.getElementById('planetName').innerText = pName;
+        document.getElementById('nature').innerText = pData.nature;
+        document.getElementById('element').innerText = pData.element;
+        document.getElementById('work').innerText = pData.work;
+
+        // بناء الجدول
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+        
+        for (let i = 0; i < 12; i++) {
+            const hStart = startPoint + (i * astroHourLen);
+            const pNameLoop = planetList[i];
+            const pDataLoop = planetsInfo[pNameLoop];
+            
+            const row = `
+                <tr class="${i === currentHourIndex ? 'current-row' : ''}">
+                    <td>${i + 1}</td>
+                    <td>${minToTime(hStart % 1440)}</td>
+                    <td>${pNameLoop}</td>
+                    <td>${pDataLoop.nature}</td>
+                    <td>${pDataLoop.element}</td>
+                    <td>${pDataLoop.work}</td>
+                </tr>
+            `;
+            tbody.innerHTML += row;
+        }
+    }
+
+    function timeToMin(t) {
+        const [h, m] = t.split(':').map(Number);
+        return h * 60 + m;
+    }
+
+    function minToTime(m) {
+        const h = Math.floor(m / 60);
+        const mins = Math.floor(m % 60);
+        return h.toString().padStart(2, '0') + ":" + mins.toString().padStart(2, '0');
+    }
+
+    // تشغيل الحسبة عند التحميل الأولي
+    window.onload = calculateAstro;
+</script>
+
+</body>
+</html>
